@@ -29,7 +29,7 @@ The NixOS machine repo. Vendors [Core](https://github.com/dotgibson/dotfiles-cor
 `core/` and adds the NixOS-native layer — with one thing no other repo in this fleet has:
 a **second owner**.
 
-[![dotfiles-NixOS — terminal demo](assets/demo.gif)](https://dotgibson.github.io/dotfiles-web)
+[![dotfiles-NixOS — terminal demo](assets/demo.gif)](https://dotgibson.g3rt.com)
 
 ## Built with
 
