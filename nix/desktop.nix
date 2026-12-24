@@ -29,9 +29,14 @@
 
   fonts.packages = [ pkgs.nerd-fonts.caskaydia-cove ];
 
+  # Where xfce4-panel, the menu bar at the top edge, reads its settings.
+  programs.xfconf.enable = true;
+
   environment.systemPackages = with pkgs; [
     i3 i3lock xss-lock polybar picom alacritty rofi feh
     fontconfig procps jq mesa-demos # mesa-demos has glxinfo
+    # nixpkgs moved the Xfce packages to the top level after 25.11; take either place.
+    (pkgs.xfce4-panel or pkgs.xfce.xfce4-panel) (pkgs.garcon or pkgs.xfce.garcon) xdotool
     xorg.xrdb xorg.xsetroot xorg.xrandr xorg.xev xorg.xdpyinfo xorg.xprop
   ];
 }
