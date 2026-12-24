@@ -1,11 +1,12 @@
 # `nix/` — the declarative half
 
-Two importable modules and one rule.
+Two importable modules, one optional one for the desktop, and one rule.
 
 | File | Scope | Owns |
 | ---- | ----- | ---- |
 | [`nixos.nix`](nixos.nix) | system | `programs.zsh.enable`, the `users.users.<you>.shell` declaration, `programs.nix-ld.enable` (so prebuilt/mise binaries run), the one-package unfree allow for `op`, the two packages needed before home-manager runs |
 | [`home.nix`](home.nix) | home-manager | every package, `PATH`, tpm |
+| [`desktop.nix`](desktop.nix) | system, opt-in | the i3 desktop: its packages, the bar's font, xrdp and TCP 3389 |
 
 Everything else — every symlink, and the zsh entry — belongs to
 [`../bootstrap.sh`](../bootstrap.sh).
@@ -63,6 +64,18 @@ activation script that seeds from a checkout therefore **cannot work here**, and
 never be added to `home.nix`: the R3 probe's `mise` seed fired on Fedora and silently did
 not on NixOS, for exactly this reason. Seeding is `bootstrap.sh`'s job, which is why it
 runs last.
+
+## The desktop
+
+Import `nix/desktop.nix` beside `nix/nixos.nix`, then:
+
+```bash
+sudo nixos-rebuild switch
+./bootstrap.sh --desktop    # links i3, the bar and ~/.xsession
+sudo passwd "$USER"         # RDP needs a password
+```
+
+An RDP login then opens i3. See [`core/linux-desktop/README.md`](../core/linux-desktop/README.md).
 
 ## The two ways to run home-manager
 

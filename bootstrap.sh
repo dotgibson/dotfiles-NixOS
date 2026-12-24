@@ -195,6 +195,12 @@ The shared flags below are the driver's.
 USAGE
 }
 
+# ── the desktop (--desktop): links only ───────────────────────────────────────
+# Declaring this is what turns Core's --desktop on. Nothing calls it here, because there is no
+# bootstrap_provision(): the packages, the font, xrdp and its port are nix/desktop.nix.
+# shellcheck disable=SC2329
+bootstrap_desktop() { :; }
+
 # ── after the managed ~/.zshrc, before the login shell ────────────────────────
 # The ZDOTDIR entry pair. ~/.zshenv points ZDOTDIR at ~/.config/zsh, where the driver
 # has just seeded .zshrc as a symlink to the managed ~/.zshrc loader; .zprofile is this
