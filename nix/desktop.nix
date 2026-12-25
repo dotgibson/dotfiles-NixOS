@@ -9,7 +9,7 @@
 #     $ sudo nixos-rebuild switch && ./bootstrap.sh --desktop && sudo passwd "$USER"
 #
 # On the other distros the bootstrap installs these and starts xrdp. Here that is system
-# state, so it is declared: i3 + the bar, the bar's font, xrdp and TCP 3389.
+# state, so it is declared: i3 + the bar, the fonts, xrdp and TCP 3389.
 { pkgs, ... }:
 
 {
@@ -27,7 +27,8 @@
   # Software OpenGL for Alacritty: an RDP session has no GPU.
   hardware.graphics.enable = true;
 
-  fonts.packages = [ pkgs.nerd-fonts.caskaydia-cove ];
+  # the bar's font, and the terminal's
+  fonts.packages = with pkgs.nerd-fonts; [ caskaydia-cove jetbrains-mono ];
 
   # Where xfce4-panel, the menu bar at the top edge, reads its settings.
   programs.xfconf.enable = true;
