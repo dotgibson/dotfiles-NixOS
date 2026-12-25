@@ -108,5 +108,11 @@ fi
 if [[ -z "${DOTFILES_NO_AUTOTMUX:-}" ]] \
    && command -v tmux >/dev/null 2>&1 \
    && [[ -z "${TMUX:-}" && -t 1 && "${TERM_PROGRAM:-}" != "vscode" ]]; then
-  tmux attach -t main 2>/dev/null || tmux new-session -s main
+  # The desktop terminal (core/linux-desktop/i3/term) names its own session, so it does not
+  # mirror an ssh login. Core sets detach-on-destroy off globally; turn it back on for this
+  # session, or closing it drops you into another one instead of ending the login.
+  _nixos_tmux_s="${DOTFILES_TMUX_SESSION:-main}"
+  tmux attach -t "$_nixos_tmux_s" \; set-option -t "$_nixos_tmux_s" detach-on-destroy on 2>/dev/null \
+    || tmux new-session -s "$_nixos_tmux_s" \; set-option -t "$_nixos_tmux_s" detach-on-destroy on
+  unset _nixos_tmux_s
 fi
