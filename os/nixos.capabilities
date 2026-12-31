@@ -92,4 +92,4 @@ SCHEDULER_UNIT_DIR=~/.config/systemd/user
 # declaration instead:
 #     users.users.<name>.shell = pkgs.zsh;
 #     programs.zsh.enable = true;
-# Both live in nix/nixos.nix, the system-side fragment.
+# The second is in nix/nixos.nix; the first names you, so it goes in /etc/nixos.

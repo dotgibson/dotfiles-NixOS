@@ -44,7 +44,7 @@ Here, `nix/` owns part of it — and the split is exact:
 
 | | owns |
 | --- | --- |
-| [`nix/`](nix/) (`nixos.nix`, `home.nix`) | packages · `PATH` · tpm · the login-shell **declaration** · nix-ld |
+| [`nix/`](nix/) (`nixos.nix`, `home.nix`) | packages · `PATH` · tpm · zsh as a valid login shell · nix-ld |
 | [`bootstrap.sh`](bootstrap.sh) | **every link** · the zsh entry (`~/.zshrc`, `$ZDOTDIR/.zshrc`) |
 
 `home.nix` therefore declares **no `home.file`, no `programs.zsh`**, and exactly one
@@ -75,7 +75,8 @@ clone of `master`.
 Order matters, and it is **`nix` first**.
 
 ```bash
-# 1. import nix/nixos.nix from your configuration.nix, then
+# 1. in /etc/nixos/configuration.nix: import nix/nixos.nix and add
+#    users.users.<you>.shell = pkgs.zsh;   then
 sudo nixos-rebuild switch
 
 # 2. the package set, PATH and tpm
@@ -93,7 +94,7 @@ and it runs last.
 `./bootstrap.sh` installs nothing and never escalates: with no provision hook and
 `BOOTSTRAP_LOGIN_SHELL=0`, Core's driver never resolves a privilege escalator at all.
 Where the rest of the fleet runs `chsh`, this repo **prints the declaration** for you to
-put in `nix/nixos.nix`, because a hand-set login shell is exactly the state
+put in `/etc/nixos/configuration.nix`, because a hand-set login shell is exactly the state
 `nixos-rebuild switch` does not reproduce.
 
 ## The capability declaration

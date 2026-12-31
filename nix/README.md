@@ -4,7 +4,7 @@ Two importable modules, one optional one for the desktop, and one rule.
 
 | File | Scope | Owns |
 | ---- | ----- | ---- |
-| [`nixos.nix`](nixos.nix) | system | `programs.zsh.enable`, the `users.users.<you>.shell` declaration, `programs.nix-ld.enable` (so prebuilt/mise binaries run), the one-package unfree allow for `op`, the two packages needed before home-manager runs |
+| [`nixos.nix`](nixos.nix) | system | `programs.zsh.enable`, `programs.nix-ld.enable` (so prebuilt/mise binaries run), the one-package unfree allow for `op`, the two packages needed before home-manager runs |
 | [`home.nix`](home.nix) | home-manager | every package, `PATH`, tpm |
 | [`desktop.nix`](desktop.nix) | system, opt-in | the i3 desktop: its packages, the bar's font, xrdp and TCP 3389 |
 
@@ -13,9 +13,13 @@ Everything else — every symlink, and the zsh entry — belongs to
 
 ## The rule
 
-> `nix/` owns **packages, PATH, tpm, nix-ld and the login-shell declaration**.
+> `nix/` owns **packages, PATH, tpm, nix-ld and making zsh a valid login shell**.
 > `bootstrap.sh` owns **every link and the zsh entry**.
 > `home.nix` declares no `home.file`, no `programs.zsh`, and exactly one `xdg.configFile`.
+
+**Edit neither module on a machine.** The daily update skips a checkout with edited files,
+so one local change stops every new release. What only your machine knows goes in
+`/etc/nixos` (or your own `~/.config/home-manager/home.nix`), starting with your login shell.
 
 It is not a preference. It is the only arrangement that works, and it was measured on a
 booted NixOS 25.05 guest — `dotfiles-core`'s `NON-MUTABLE-HOST-PROPOSAL.md` §5 R3
@@ -48,7 +52,8 @@ sudo nix-channel --add https://nixos.org/channels/nixos-25.05 nixos
 nix-channel --add https://github.com/nix-community/home-manager/archive/release-25.05.tar.gz home-manager
 nix-channel --update && sudo nix-channel --update
 
-# 2. import nix/nixos.nix from your configuration.nix, then
+# 2. in /etc/nixos/configuration.nix: import nix/nixos.nix and add
+#    users.users.<you>.shell = pkgs.zsh;   then
 sudo nixos-rebuild switch
 
 # 3. home-manager — as the NixOS module (recommended) or standalone; see below
@@ -89,12 +94,24 @@ home-manager.useGlobalPkgs = true;
 home-manager.users.you = import /home/you/dotfiles-NixOS/nix/home.nix;
 ```
 
-**Standalone** — uncomment the three commented lines at the top of `home.nix` first: the
-`home.username` and `home.homeDirectory` placeholders, and the
-`nixpkgs.config.allowUnfreePredicate` line. `home.packages` installs `op`
+**Standalone** — import `home.nix` from your own file, which also sets the three things it
+cannot know:
+
+```nix
+# ~/.config/home-manager/home.nix
+{ lib, ... }:
+{
+  imports = [ /home/you/dotfiles-NixOS/nix/home.nix ];
+  home.username = "you";
+  home.homeDirectory = "/home/you";
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "1password-cli" ];
+}
+```
+
+`home.packages` installs `op`
 (`_1password-cli`), which is unfree. Under the NixOS module the allow in `nixos.nix`
 covers it, but a standalone home-manager has no system config, so without that line it
-refuses the package and the whole switch fails. The line is commented by default
+refuses the package and the whole switch fails. It is not in `home.nix`
 because home-manager rejects `nixpkgs.*` options under `useGlobalPkgs`. Note
 that `home.nix` carries `programs.home-manager.enable = true` because a standalone first
 `switch` replaces the user profile and takes the `home-manager` binary with it otherwise

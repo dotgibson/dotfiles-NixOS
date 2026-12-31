@@ -7,22 +7,28 @@
 # and keep your own configuration:
 #
 #     # /etc/nixos/configuration.nix
-#     { ... }:
+#     { pkgs, ... }:
 #     {
 #       imports = [
 #         ./hardware-configuration.nix
 #         /home/you/dotfiles-NixOS/nix/nixos.nix
 #       ];
+#       users.users.you.shell = pkgs.zsh;
 #     }
 #
 #     $ sudo nixos-rebuild switch
+#
+# NEVER EDIT THIS FILE ON A MACHINE. The daily update (`maint-install --auto`) skips a
+# checkout with edited files, so one local change here stops every new release. Anything
+# only your machine knows, your username included, goes in /etc/nixos.
 #
 # WHY THERE IS A SYSTEM HALF AT ALL. Almost everything this repo needs is per-user and
 # belongs in nix/home.nix. Three things cannot be:
 #   · programs.zsh.enable — this is what puts zsh in /etc/shells, and a shell that is not
 #     in /etc/shells is not a shell a login can be set to.
-#   · users.users.<name>.shell — the login-shell declaration itself. bootstrap.sh PRINTS
-#     these two lines rather than running chsh; see its bootstrap_closing().
+#   · users.users.<name>.shell — the login-shell declaration itself. It names you, so it
+#     goes in YOUR configuration (above), not here. bootstrap.sh PRINTS it rather than
+#     running chsh; see its bootstrap_closing().
 #   · programs.nix-ld.enable — the dynamic loader prebuilt binaries (mise's runtimes, the
 #     Claude Code remote CLI) need. The loader at /lib64 is system state; see below.
 #
@@ -30,12 +36,6 @@
 # and the login shell; bootstrap.sh owns every link and the zsh entry.
 { config, pkgs, lib, ... }:
 
-let
-  # Set this to your username and uncomment the users.users line below. It is a
-  # placeholder rather than a live value because a WRONG username here is a rebuild
-  # failure with a confusing message, and this repo cannot know yours.
-  username = "you";
-in
 {
   # ── the login shell, half one: make zsh a valid one ─────────────────────────
   # Installs zsh system-wide and adds it to /etc/shells. Live, because it is safe on any
@@ -43,10 +43,10 @@ in
   programs.zsh.enable = true;
 
   # ── the login shell, half two: declare it ───────────────────────────────────
-  # Uncomment after setting `username` above. This is what bootstrap.sh prints and what
-  # makes the choice survive a rebuild — `chsh` takes on NixOS (users.mutableUsers
-  # defaults to true) and is exactly the state a rebuild does not reproduce.
-  # users.users.${username}.shell = pkgs.zsh;
+  # NOT HERE: `users.users.<you>.shell = pkgs.zsh;` goes in /etc/nixos/configuration.nix
+  # (see the top of this file). Declaring it is what makes the choice survive a rebuild —
+  # `chsh` takes on NixOS (users.mutableUsers defaults to true) and is exactly the state a
+  # rebuild does not reproduce.
 
   # ── the minimum needed BEFORE home-manager runs ─────────────────────────────
   # Everything else belongs in nix/home.nix. These two are here because you need them to
