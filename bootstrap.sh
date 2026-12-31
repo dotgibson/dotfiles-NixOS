@@ -154,14 +154,14 @@ bootstrap_closing() {
   # Already zsh → one line, idempotent. A re-run after the declaration landed must not
   # print the block again.
   if [[ "$shell_now" == *zsh ]]; then
-    blib_ok "login shell is already zsh — keep it declared in nix/nixos.nix so a rebuild reproduces it"
+    blib_ok "login shell is already zsh — keep it declared in /etc/nixos so a rebuild reproduces it"
     return 0
   fi
 
   # The arm itself. Never chsh, never /etc/shells, never an escalator.
   blib_say "login shell is ${shell_now:-unknown} — DECLARE zsh rather than running chsh:"
   printf '\n'
-  printf '    # nix/nixos.nix (the system-side fragment)\n'
+  printf '    # /etc/nixos/configuration.nix\n'
   printf '    users.users.%s.shell = pkgs.zsh;\n' "$user"
   printf '    programs.zsh.enable = true;\n'
   printf '\n'

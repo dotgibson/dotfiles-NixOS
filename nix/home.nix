@@ -44,13 +44,13 @@
   # ways. See nix/README.md.
   programs.home-manager.enable = true;
 
-  # STANDALONE USERS: uncomment and set these two. The NixOS module sets both for you, so
-  # they are commented rather than defaulted — a wrong default here is worse than an
-  # explicit edit, and `lib.mkDefault` still needs a value to hand you.
+  # STANDALONE USERS: set these in your OWN ~/.config/home-manager/home.nix, which imports
+  # this file (nix/README.md has it whole). Not here: the daily update skips a checkout with
+  # edited files. The NixOS module sets both for you.
   # home.username = "you";
   # home.homeDirectory = "/home/you";
   #
-  # And this one, for `op`. It is commented because under the NixOS module
+  # And this one, for `op`. It cannot be live here because under the NixOS module
   # (useGlobalPkgs = true) home-manager rejects any nixpkgs.* option here, so the system's
   # allow in nix/nixos.nix is the one that applies there.
   # nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "1password-cli" ];
