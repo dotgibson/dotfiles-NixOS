@@ -4,7 +4,7 @@ Two importable modules, one optional one for the desktop, and one rule.
 
 | File | Scope | Owns |
 | ---- | ----- | ---- |
-| [`nixos.nix`](nixos.nix) | system | `programs.zsh.enable`, `programs.nix-ld.enable` (so prebuilt/mise binaries run), the one-package unfree allow for `op`, the two packages needed before home-manager runs |
+| [`nixos.nix`](nixos.nix) | system | `programs.zsh.enable`, `programs.nix-ld.enable` (so prebuilt/mise binaries run), `MISE_ALL_COMPILE=0` (so mise downloads them instead of compiling), the one-package unfree allow for `op`, the two packages needed before home-manager runs |
 | [`home.nix`](home.nix) | home-manager | every package, `PATH`, tpm |
 | [`desktop.nix`](desktop.nix) | system, opt-in | the i3 desktop: its packages, the bar's font, xrdp and TCP 3389 |
 
