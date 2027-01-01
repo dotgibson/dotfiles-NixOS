@@ -104,6 +104,9 @@
     gcc gnumake cargo tree-sitter
     # providers and net/misc
     python3Packages.pynvim curl wget w3m htop gawk openssh
+    # Neovim's Mason unpacks .zip releases (clangd, stylua, terraform-ls, tflint,
+    # kotlin-language-server) with it, and logs the failure rather than showing it
+    unzip
     # clipboard: Core's clip/clip-paste drive these
     wl-clipboard xclip
     # PKG_OWNS' database — see the note above

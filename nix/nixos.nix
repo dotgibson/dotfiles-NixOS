@@ -72,6 +72,11 @@
   # curl, …). If a tool still reports a missing .so, ADD to it here:
   # programs.nix-ld.libraries = with pkgs; [ … ];
 
+  # mise compiles every runtime from source on NixOS unless told not to, because without
+  # nix-ld a prebuilt one cannot start. With nix-ld it can, and the source build fails here
+  # (Node's configure wants a python this layer does not install). Keep the two together.
+  environment.sessionVariables.MISE_ALL_COMPILE = "0";
+
   # ── deliberately commented: the auto-upgrade ────────────────────────────────
   # This is why os/nixos.capabilities declares NO MAINT_UNATTENDED_UPGRADE. NixOS has a
   # first-class unattended upgrader and Core's maint runner must not run a second one
